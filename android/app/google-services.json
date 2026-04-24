@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "223813750610",
+    "project_id": "fir-flutter-codelab-ecfd3",
+    "storage_bucket": "fir-flutter-codelab-ecfd3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:223813750610:android:2a837f043d72891f81b48b",
+        "android_client_info": {
+          "package_name": "com.example.gtk_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwRIgMSo4Vxf8lMdxvgkxTKiW4dDi3Hr8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
