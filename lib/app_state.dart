@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'event.dart';
 import 'firebase_options.dart';
 import 'guest_book_message.dart';
 
@@ -22,6 +23,11 @@ class ApplicationState extends ChangeNotifier {
   StreamSubscription<QuerySnapshot>? _guestBookSubscription;
   List<GuestBookMessage> _guestBookMessages = [];
   List<GuestBookMessage> get guestBookMessages => _guestBookMessages;
+
+  StreamSubscription<QuerySnapshot>? _eventsSubscription;
+  List<Event> _events = [];
+  List<Event> get events => _events;
+  
   int _attendees = 0;
   int get attendees => _attendees;
 
@@ -45,6 +51,24 @@ class ApplicationState extends ChangeNotifier {
     );
 
     FirebaseUIAuth.configureProviders([EmailAuthProvider()]);
+
+    _eventsSubscription = FirebaseFirestore.instance
+        .collection('events')
+        .orderBy('date')
+        .snapshots()
+        .listen((snapshot) {
+          _events = [];
+          for (final document in snapshot.docs) {
+            _events.add(
+              Event(
+                title: document.data()['title'] as String,
+                date: document.data()['date'] as String,
+                description: document.data()['description'] as String,
+              ),
+            );
+          }
+          notifyListeners();
+        });
 
     FirebaseFirestore.instance
         .collection('attendees')
