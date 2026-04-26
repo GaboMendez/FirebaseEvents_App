@@ -10,21 +10,43 @@ import 'src/authentication.dart';
 import 'src/widgets.dart';
 import 'yes_no_selection.dart';
 
-class EventDetailPage extends StatelessWidget {
+class EventDetailPage extends StatefulWidget {
   const EventDetailPage({super.key, required this.event});
 
   final Event event;
 
   @override
+  State<EventDetailPage> createState() => _EventDetailPageState();
+}
+
+class _EventDetailPageState extends State<EventDetailPage> {
+  late ApplicationState _appState;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState = context.read<ApplicationState>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _appState.subscribeToEvent(widget.event.id);
+    });
+  }
+
+  @override
+  void dispose() {
+    _appState.unsubscribeFromEvent();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(event.title)),
+      appBar: AppBar(title: Text(widget.event.title)),
       body: ListView(
         children: <Widget>[
           Image.asset('assets/codelab.png'),
           const SizedBox(height: 8),
-          IconAndDetail(Icons.calendar_today, event.date),
-          IconAndDetail(Icons.description, event.description),
+          IconAndDetail(Icons.calendar_today, widget.event.date),
+          IconAndDetail(Icons.description, widget.event.description),
           Consumer<ApplicationState>(
             builder: (context, appState, _) => AuthFunc(
               loggedIn: appState.loggedIn,
