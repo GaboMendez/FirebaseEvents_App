@@ -27,7 +27,7 @@ class ApplicationState extends ChangeNotifier {
   StreamSubscription<QuerySnapshot>? _eventsSubscription;
   List<Event> _events = [];
   List<Event> get events => _events;
-  
+
   int _attendees = 0;
   int get attendees => _attendees;
 
@@ -61,6 +61,7 @@ class ApplicationState extends ChangeNotifier {
           for (final document in snapshot.docs) {
             _events.add(
               Event(
+                id: document.id,
                 title: document.data()['title'] as String,
                 date: document.data()['date'] as String,
                 description: document.data()['description'] as String,
@@ -137,6 +138,20 @@ class ApplicationState extends ChangeNotifier {
           'timestamp': DateTime.now().millisecondsSinceEpoch,
           'name': FirebaseAuth.instance.currentUser!.displayName,
           'userId': FirebaseAuth.instance.currentUser!.uid,
+        });
+  }
+
+  Future<DocumentReference> addEvent({
+    required String title,
+    required String date,
+    required String description,
+  }) {
+    return FirebaseFirestore.instance
+        .collection('events')
+        .add(<String, dynamic>{
+          'title': title,
+          'date': date,
+          'description': description,
         });
   }
 }
