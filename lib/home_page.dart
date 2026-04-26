@@ -3,13 +3,14 @@
 // found in the LICENSE file.
 
 import 'package:firebase_auth/firebase_auth.dart' // new
-    hide EmailAuthProvider, PhoneAuthProvider;    // new
+    hide EmailAuthProvider, PhoneAuthProvider; // new
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';          // new
+import 'package:provider/provider.dart'; // new
 
-import 'app_state.dart';                          // new
-import 'src/authentication.dart';                 // new
+import 'app_state.dart'; // new
+import 'src/authentication.dart'; // new
 import 'src/widgets.dart';
+import 'guest_book.dart'; // new
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -17,9 +18,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Firebase Meetup'),
-      ),
+      appBar: AppBar(title: const Text('Firebase Meetup')),
       body: ListView(
         children: <Widget>[
           Image.asset('assets/codelab.png'),
@@ -29,10 +28,11 @@ class HomePage extends StatelessWidget {
           // Add from here
           Consumer<ApplicationState>(
             builder: (context, appState, _) => AuthFunc(
-                loggedIn: appState.loggedIn,
-                signOut: () {
-                  FirebaseAuth.instance.signOut();
-                }),
+              loggedIn: appState.loggedIn,
+              signOut: () {
+                FirebaseAuth.instance.signOut();
+              },
+            ),
           ),
           // to here
           const Divider(
@@ -45,6 +45,21 @@ class HomePage extends StatelessWidget {
           const Header("What we'll be doing"),
           const Paragraph(
             'Join us for a day full of Firebase Workshops and Pizza!',
+          ),
+          // Modify from here...
+          Consumer<ApplicationState>(
+            builder: (context, appState, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (appState.loggedIn) ...[
+                  const Header('Discussion'),
+                  GuestBook(
+                    addMessage: (message) =>
+                        appState.addMessageToGuestBook(message),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
