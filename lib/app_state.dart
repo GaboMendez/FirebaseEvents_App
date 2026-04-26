@@ -154,4 +154,24 @@ class ApplicationState extends ChangeNotifier {
           'description': description,
         });
   }
+
+  Future<void> updateEvent(
+    String id, {
+    required String title,
+    required String date,
+    required String description,
+  }) {
+    return FirebaseFirestore.instance
+        .collection('events')
+        .doc(id)
+        .update(<String, dynamic>{
+          'title': title,
+          'date': date,
+          'description': description,
+        });
+  }
+
+  Future<void> deleteEvent(String id) {
+    return FirebaseFirestore.instance.collection('events').doc(id).delete();
+  }
 }

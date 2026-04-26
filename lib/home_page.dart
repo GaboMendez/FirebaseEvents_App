@@ -41,11 +41,20 @@ class _HomePageState extends State<HomePage> {
         .toList();
   }
 
-  Future<void> _showAddEventModal(BuildContext context) {
-    final titleCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
+  Future<void> _showEventModal(BuildContext context, {Event? editing}) {
+    final isEdit = editing != null;
+    final titleCtrl = TextEditingController(text: editing?.title ?? '');
+    final descCtrl = TextEditingController(text: editing?.description ?? '');
     final formKey = GlobalKey<FormState>();
-    DateTime selectedDate = DateTime.now();
+
+    DateTime selectedDate = () {
+      if (editing != null) {
+        try {
+          return DateTime.parse(editing.date);
+        } catch (_) {}
+      }
+      return DateTime.now();
+    }();
 
     String _formatDate(DateTime d) =>
         '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -70,7 +79,7 @@ class _HomePageState extends State<HomePage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Header('Nuevo Evento'),
+                Header(isEdit ? 'Editar Evento' : 'Nuevo Evento'),
                 TextFormField(
                   controller: titleCtrl,
                   decoration: const InputDecoration(labelText: 'Título'),
@@ -118,15 +127,25 @@ class _HomePageState extends State<HomePage> {
                     StyledButton(
                       onPressed: () async {
                         if (formKey.currentState!.validate()) {
-                          await context.read<ApplicationState>().addEvent(
-                                title: titleCtrl.text,
-                                date: _formatDate(selectedDate),
-                                description: descCtrl.text,
-                              );
+                          final appState = context.read<ApplicationState>();
+                          if (isEdit) {
+                            await appState.updateEvent(
+                              editing.id,
+                              title: titleCtrl.text,
+                              date: _formatDate(selectedDate),
+                              description: descCtrl.text,
+                            );
+                          } else {
+                            await appState.addEvent(
+                              title: titleCtrl.text,
+                              date: _formatDate(selectedDate),
+                              description: descCtrl.text,
+                            );
+                          }
                           if (ctx.mounted) Navigator.pop(ctx);
                         }
                       },
-                      child: const Text('Guardar'),
+                      child: Text(isEdit ? 'Actualizar' : 'Guardar'),
                     ),
                   ],
                 ),
@@ -138,12 +157,36 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _confirmDelete(BuildContext context, Event event) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar evento'),
+        content: Text('¿Eliminar "${event.title}"? Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await context.read<ApplicationState>().deleteEvent(event.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Firebase Meetup')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddEventModal(context),
+        onPressed: () => _showEventModal(context),
         child: const Icon(Icons.add),
       ),
       body: Column(
@@ -171,6 +214,8 @@ class _HomePageState extends State<HomePage> {
                     builder: (_) => EventDetailPage(event: event),
                   ),
                 ),
+                onEdit: (event) => _showEventModal(context, editing: event),
+                onDelete: (event) => _confirmDelete(context, event),
               ),
             ),
           ),
