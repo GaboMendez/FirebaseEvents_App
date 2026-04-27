@@ -83,7 +83,7 @@ final _router = GoRouter(
                     );
                     ScaffoldMessenger.of(context).showSnackBar(snackBar);
                   }
-                  context.pushReplacement('/');
+                  context.pop();
                 })),
               ],
             );

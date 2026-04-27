@@ -21,6 +21,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _isGrid = false;
 
   @override
   void dispose() {
@@ -184,7 +185,16 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Firebase Meetup')),
+      appBar: AppBar(
+        title: const Text('Firebase Meetup'),
+        actions: [
+          IconButton(
+            icon: Icon(_isGrid ? Icons.view_list : Icons.grid_view),
+            tooltip: _isGrid ? 'Vista lista' : 'Vista cuadrícula',
+            onPressed: () => setState(() => _isGrid = !_isGrid),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showEventModal(context),
         child: const Icon(Icons.add),
@@ -208,6 +218,7 @@ class _HomePageState extends State<HomePage> {
             child: Consumer<ApplicationState>(
               builder: (context, appState, _) => EventList(
                 events: _filterEvents(appState.events),
+                isGrid: _isGrid,
                 onTap: (event) => Navigator.push(
                   context,
                   MaterialPageRoute(
