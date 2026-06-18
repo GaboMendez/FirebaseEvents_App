@@ -3,11 +3,11 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
 import 'event.dart';
-import 'event_detail_page.dart';
 import 'event_list.dart';
 import 'src/widgets.dart';
 
@@ -219,12 +219,7 @@ class _HomePageState extends State<HomePage> {
               builder: (context, appState, _) => EventList(
                 events: _filterEvents(appState.events),
                 isGrid: _isGrid,
-                onTap: (event) => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => EventDetailPage(event: event),
-                  ),
-                ),
+                onTap: (event) => context.push('/event/${event.id}', extra: event),
                 onEdit: (event) => _showEventModal(context, editing: event),
                 onDelete: (event) => _confirmDelete(context, event),
               ),

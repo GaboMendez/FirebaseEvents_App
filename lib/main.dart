@@ -9,6 +9,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart'; // new
 
 import 'app_state.dart'; // new
+import 'event.dart';
+import 'event_detail_page.dart';
 import 'home_page.dart';
 
 void main() {
@@ -50,6 +52,13 @@ final _router = GoRouter(
       path: '/',
       builder: (context, state) => const HomePage(),
       routes: [
+        GoRoute(
+          path: 'event/:id',
+          builder: (context, state) {
+            final event = state.extra as Event;
+            return EventDetailPage(event: event);
+          },
+        ),
         GoRoute(
           path: 'sign-in',
           builder: (context, state) {
